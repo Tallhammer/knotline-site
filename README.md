@@ -18,8 +18,18 @@ npm run build    # static site in dist/
 
 - Repo Settings > Pages: Source **GitHub Actions**, custom domain `knotline.io`, **Enforce HTTPS** on.
 - `public/CNAME` holds the custom domain.
-- DNS at NameSilo for knotline.io:
-  - `A` @ → `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
-  - `AAAA` @ → `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`
-  - `CNAME` www → `tallhammer.github.io`
+- DNS at NameSilo for knotline.io, one record per row (Hostname empty means the bare domain):
+
+  | Type  | Hostname | Value                  |
+  | ----- | -------- | ---------------------- |
+  | A     | (empty)  | `185.199.108.153`      |
+  | A     | (empty)  | `185.199.109.153`      |
+  | A     | (empty)  | `185.199.110.153`      |
+  | A     | (empty)  | `185.199.111.153`      |
+  | AAAA  | (empty)  | `2606:50c0:8000::153`  |
+  | AAAA  | (empty)  | `2606:50c0:8001::153`  |
+  | AAAA  | (empty)  | `2606:50c0:8002::153`  |
+  | AAAA  | (empty)  | `2606:50c0:8003::153`  |
+  | CNAME | `www`    | `tallhammer.github.io` |
+
 - knotline.net forwards to https://knotline.io with NameSilo's domain forwarding.
