@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import Mark from '../components/Mark.astro';
+---
+<Base title="Page not found · Knotline" description="This page doesn't exist.">
+  <main class="nf">
+    <Mark size={56} />
+    <h1>This line came untied.</h1>
+    <p>The page you were looking for doesn't exist.</p>
+    <a class="btn btn-primary" href="/">Back to knotline.io</a>
+  </main>
+</Base>
+<style>
+  .nf { min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 16px; text-align: center; padding: 16px; }
+  h1 { font-size: 36px; }
+  p { color: var(--muted); }
+</style>
