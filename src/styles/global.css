@@ -6,24 +6,27 @@
   font-display: swap;
 }
 
-/* Brand palette (PLMForge docs/RENAME.md): manila paper, navy ink, hemp supporting, signal.
+/* Brand palette (PLMForge docs/RENAME.md): navy ink and the signal orange of the mark's dot.
+   On this site the orange is the accent (John, 2026-11-29): #C2410C for small text on white (AA contrast),
+   #D9542B for large type, #F07A50 on navy. Hemp is kept only as a token.
    Signal is reserved for the current-revision marker and the mark's dot: never buttons or errors. */
 :root {
   --manila: #F3EEE4;
   --navy: #1B2B48;
   --hemp: #B89766;
 
-  --paper: var(--manila);
-  --paper-2: #EAE3D5;
-  --card: #FBF8F2;
+  /* Light mode is neutral white (John, 2026-11-29); orange is the accent. */
+  --paper: #FFFFFF;
+  --paper-2: #F5F6F8;
+  --card: #F8F9FB;
   --ink: var(--navy);
   --muted: #5A6478;
-  --rule: #DCD3C1;
-  --supporting: #8C6E44;
+  --rule: #E3E6EB;
+  --supporting: #C2410C;
   --signal: #D9542B;
   --btn-bg: var(--navy);
   --btn-fg: var(--manila);
-  --mark-tile: var(--manila);
+  --mark-tile: #FFFFFF;
   --mark-ink: var(--navy);
   color-scheme: light;
 }
@@ -35,7 +38,7 @@
     --ink: var(--manila);
     --muted: #AEB5C2;
     --rule: #2D4064;
-    --supporting: var(--hemp);
+    --supporting: #F07A50;
     --signal: #F07A50;
     --btn-bg: var(--manila);
     --btn-fg: var(--navy);
@@ -46,7 +49,7 @@
 }
 :root[data-theme="dark"] {
   --paper: #14213A; --paper-2: #1B2B48; --card: #1E3050; --ink: var(--manila); --muted: #AEB5C2;
-  --rule: #2D4064; --supporting: var(--hemp); --signal: #F07A50; --btn-bg: var(--manila); --btn-fg: var(--navy);
+  --rule: #2D4064; --supporting: #F07A50; --signal: #F07A50; --btn-bg: var(--manila); --btn-fg: var(--navy);
   --mark-tile: var(--navy); --mark-ink: var(--manila); color-scheme: dark;
 }
 
@@ -78,7 +81,7 @@ p { margin: 0; }
 .btn-primary { background: var(--btn-bg); color: var(--btn-fg); }
 .btn-ghost { background: transparent; color: var(--ink); border-color: var(--rule); }
 .btn-ghost:hover { border-color: var(--ink); }
-:focus-visible { outline: 2px solid var(--hemp); outline-offset: 3px; border-radius: 4px; }
+:focus-visible { outline: 2px solid var(--supporting); outline-offset: 3px; border-radius: 4px; }
 section { scroll-margin-top: 84px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
 
