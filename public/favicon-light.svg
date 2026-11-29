@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- Knotline's app icon, light variant: the light mark (mark B) at 72% on a manila tile. -->
+  <!-- Knotline's app icon, light variant: the light mark (mark B) at 90% on a manila tile. -->
   <rect width="32" height="32" rx="7.36" fill="#F3EEE4"/>
-  <g transform="translate(4.36 3.86) scale(0.72)" fill="none">
+  <g transform="translate(1.4 0.8) scale(0.9)" fill="none">
     <path d="M3 22 C8 22 12 19 12 14 C12 10 7 10 7 14 C7 19 11 22 16 22 C21 22 25 19 25 14 C25 10 20 10 20 14 C20 19 24 22 27 22" stroke="#1B2B48" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M7 14 C7 19 11 22 16 22" stroke="#F3EEE4" stroke-width="5.6"/>
     <path d="M7 14 C7 19 11 22 16 22" stroke="#1B2B48" stroke-width="2.4" stroke-linecap="round"/>
