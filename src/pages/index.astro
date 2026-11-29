@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Mark from '../components/Mark.astro';
 import TallhammerLogo from '../components/TallhammerLogo.astro';
-import { EARLY_ACCESS_HREF, CONTACT_EMAIL } from '../site';
+import { BUTTONDOWN_ACTION, WEB3FORMS_ACCESS_KEY } from '../site';
 
 const features = [
   {
@@ -61,7 +61,8 @@ const steps = [
       <nav aria-label="Main">
         <a href="#features">Features</a>
         <a href="#private">Private by design</a>
-        <a href={EARLY_ACCESS_HREF} class="nav-cta">Early access</a>
+        <a href="#contact">Contact</a>
+        <a href="#access" class="nav-cta">Early access</a>
       </nav>
     </div>
   </header>
@@ -77,7 +78,7 @@ const steps = [
             changes and SOLIDWORKS, on a server only your team can reach.
           </p>
           <div class="ctas">
-            <a class="btn btn-primary" href={EARLY_ACCESS_HREF}>Request early access</a>
+            <a class="btn btn-primary" href="#access">Join the early access list</a>
             <a class="btn btn-ghost" href="#features">See what's inside</a>
           </div>
         </div>
@@ -163,11 +164,41 @@ const steps = [
     </section>
 
     <section id="access" class="cta">
-      <div class="wrap cta-box">
-        <h2>Bring Knotline to your team.</h2>
-        <p>We're working with a small group of engineering teams during the alpha. Tell us about yours.</p>
-        <a class="btn btn-primary" href={EARLY_ACCESS_HREF}>Request early access</a>
-        <p class="small">Or write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+      <div class="wrap cta-grid">
+        <div class="panel">
+          <p class="eyebrow">Early access</p>
+          <h2>Bring Knotline to your team.</h2>
+          <p class="panel-sub">
+            We're working with a small group of engineering teams during the alpha. Join the list and we'll write
+            when there's a place for yours. No spam, and you can leave any time.
+          </p>
+          <form class="signup" action={BUTTONDOWN_ACTION} method="post" target="_blank">
+            <label class="sr" for="bd-email">Work email</label>
+            <input id="bd-email" type="email" name="email" placeholder="you@company.com" autocomplete="email" required />
+            <input type="hidden" name="tag" value="early-access" />
+            <button class="btn btn-primary" type="submit">Join the list</button>
+          </form>
+          <p class="fine">We'll send one email to confirm your address.</p>
+        </div>
+
+        <div class="panel" id="contact">
+          <p class="eyebrow">Contact</p>
+          <h2>Questions? Ask us.</h2>
+          <form class="contact" id="contact-form" action="https://api.web3forms.com/submit" method="post">
+            <input type="hidden" name="access_key" value={WEB3FORMS_ACCESS_KEY} />
+            <input type="hidden" name="subject" value="Knotline website: new message" />
+            <input type="hidden" name="from_name" value="knotline.io" />
+            <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <div class="row2">
+              <label>Name<input type="text" name="name" autocomplete="name" required /></label>
+              <label>Email<input type="email" name="email" autocomplete="email" required /></label>
+            </div>
+            <label><span>Company <span class="opt">(optional)</span></span><input type="text" name="company" autocomplete="organization" /></label>
+            <label>Message<textarea name="message" rows="4" required></textarea></label>
+            <button class="btn btn-primary" type="submit">Send message</button>
+            <p class="status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
       </div>
     </section>
   </main>
@@ -182,6 +213,33 @@ const steps = [
     </div>
   </footer>
 </Base>
+
+<script>
+  // Send the contact form in the background and show the result inline. Without JavaScript the form posts normally.
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  const status = form?.querySelector('.status') as HTMLElement | null;
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const button = form.querySelector('button') as HTMLButtonElement;
+    button.disabled = true;
+    if (status) status.textContent = 'Sending…';
+    try {
+      const res = await fetch(form.action, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: new FormData(form),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.message || 'Send failed');
+      form.reset();
+      if (status) status.textContent = "Thanks, your message is on its way. We'll reply by email.";
+    } catch {
+      if (status) status.textContent = "Sorry, that didn't send. Please try again in a moment.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
 
 <style>
   /* Header */
@@ -271,9 +329,28 @@ const steps = [
   .name-row strong { color: var(--ink); }
 
   .cta { padding: 96px 0; }
-  .cta-box { text-align: center; display: grid; justify-items: center; gap: 16px; }
-  .cta-box h2 { margin: 0; }
-  .cta-box > p { color: var(--muted); max-width: 32em; }
+  .cta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  .panel { background: var(--card); border: 1px solid var(--rule); border-radius: 16px; padding: 32px; }
+  .panel h2 { font-size: clamp(24px, 2.6vw, 30px); margin-bottom: 12px; }
+  .panel-sub { color: var(--muted); margin-bottom: 20px; }
+  .fine { font-size: 13px; color: var(--muted); margin-top: 10px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .hp { display: none; }
+  .signup { display: flex; gap: 10px; flex-wrap: wrap; }
+  .signup input { flex: 1 1 220px; }
+  input[type=email], input[type=text], textarea {
+    width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--paper);
+    border: 1px solid var(--rule); border-radius: 10px; padding: 11px 14px;
+  }
+  input:focus, textarea:focus { outline: 2px solid var(--hemp); outline-offset: 1px; border-color: transparent; }
+  textarea { resize: vertical; min-height: 110px; }
+  .contact { display: grid; gap: 14px; }
+  .contact label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+  .contact .btn { justify-self: start; cursor: pointer; }
+  .signup .btn { cursor: pointer; }
+  .opt { font-weight: 400; color: var(--muted); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .status { font-size: 14px; color: var(--muted); min-height: 1.4em; }
   .small { font-size: 14px; }
 
   .foot { border-top: 1px solid var(--rule); padding: 28px 0; font-size: 14px; color: var(--muted); }
@@ -287,10 +364,13 @@ const steps = [
     .hero { padding: 56px 0 48px; }
     .hero-grid, .private-grid { grid-template-columns: 1fr; gap: 40px; }
     .grid { grid-template-columns: 1fr 1fr; }
+    .cta-grid { grid-template-columns: 1fr; }
     .step-list { grid-template-columns: 1fr; }
   }
   @media (max-width: 600px) {
     .grid { grid-template-columns: 1fr; }
+    .row2 { grid-template-columns: 1fr; }
+    .panel { padding: 24px 20px; }
     .name-row { flex-direction: column; align-items: flex-start; }
     .lvl1 { padding-left: 30px !important; }
     .lvl2 { padding-left: 42px !important; }

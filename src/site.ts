@@ -1,3 +1,11 @@
-/** Site-wide settings. Change the contact address here. */
-export const CONTACT_EMAIL = 'hello@knotline.io';
-export const EARLY_ACCESS_HREF = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Knotline early access')}`;
+/** Site-wide settings. */
+
+/** Buttondown newsletter username (buttondown.com/<username>): the early access list. */
+export const BUTTONDOWN_USERNAME = 'REPLACE_WITH_BUTTONDOWN_USERNAME';
+export const BUTTONDOWN_ACTION = `https://buttondown.com/api/emails/embed-subscribe/${BUTTONDOWN_USERNAME}`;
+
+/**
+ * Web3Forms access key for the contact form. It is public by design: it only lets this form send mail to the
+ * inbox it was created for, and that address never appears on the page.
+ */
+export const WEB3FORMS_ACCESS_KEY = 'REPLACE_WITH_WEB3FORMS_ACCESS_KEY';
