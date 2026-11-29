@@ -13,17 +13,18 @@
   --navy: #1B2B48;
   --hemp: #B89766;
 
-  --paper: var(--manila);
-  --paper-2: #EAE3D5;
-  --card: #FBF8F2;
+  /* Light mode is neutral white (John, 2026-11-29); hemp stays as the accent. */
+  --paper: #FFFFFF;
+  --paper-2: #F5F6F8;
+  --card: #F8F9FB;
   --ink: var(--navy);
   --muted: #5A6478;
-  --rule: #DCD3C1;
+  --rule: #E3E6EB;
   --supporting: #8C6E44;
   --signal: #D9542B;
   --btn-bg: var(--navy);
   --btn-fg: var(--manila);
-  --mark-tile: var(--manila);
+  --mark-tile: #FFFFFF;
   --mark-ink: var(--navy);
   color-scheme: light;
 }
