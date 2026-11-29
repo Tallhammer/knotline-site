@@ -259,7 +259,7 @@ const steps = [
   .hero { padding: 88px 0 72px; }
   .hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; }
   h1 { font-size: clamp(40px, 6vw, 64px); font-weight: 700; margin: 14px 0 20px; }
-  h1 .accent { color: var(--supporting); }
+  h1 .accent { color: var(--signal); }
   .lede { font-size: 19px; color: var(--muted); max-width: 34em; }
   .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 
@@ -286,7 +286,7 @@ const steps = [
   }
   /* The one place signal appears: the current-revision marker. */
   .rev.current { border-color: var(--signal); color: var(--signal); }
-  .rev.buy { color: var(--supporting); }
+  .rev.buy { color: var(--muted); }
   .bom-foot { padding: 12px 18px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 13px; }
   .ecn { font-weight: 700; color: var(--ink); margin-right: 6px; }
 
@@ -299,7 +299,7 @@ const steps = [
   .card p { color: var(--muted); font-size: 15.5px; }
 
   .private { padding: 80px 0; background: var(--band); color: var(--manila); --muted: #C7CCD6; --rule: #2D4064; }
-  .private .eyebrow { color: var(--hemp); }
+  .private .eyebrow { color: #F07A50; }
   .private-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
   .sub { color: var(--muted); margin-top: 18px; font-size: 18px; }
   .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
@@ -309,7 +309,7 @@ const steps = [
   .checks li strong { color: var(--manila); }
   .checks li::before {
     content: ''; position: absolute; left: 18px; top: 22px; width: 12px; height: 7px;
-    border-left: 2.4px solid var(--hemp); border-bottom: 2.4px solid var(--hemp); transform: rotate(-45deg);
+    border-left: 2.4px solid #F07A50; border-bottom: 2.4px solid #F07A50; transform: rotate(-45deg);
   }
 
   .step-list { list-style: none; padding: 0; margin: 40px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
@@ -337,7 +337,7 @@ const steps = [
     width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--paper);
     border: 1px solid var(--rule); border-radius: 10px; padding: 11px 14px;
   }
-  input:focus, textarea:focus { outline: 2px solid var(--hemp); outline-offset: 1px; border-color: transparent; }
+  input:focus, textarea:focus { outline: 2px solid var(--supporting); outline-offset: 1px; border-color: transparent; }
   textarea { resize: vertical; min-height: 110px; }
   .contact { display: grid; gap: 14px; }
   .contact label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
