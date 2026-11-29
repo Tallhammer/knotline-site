@@ -79,7 +79,7 @@ p { margin: 0; }
 .btn-ghost { background: transparent; color: var(--ink); border-color: var(--rule); }
 .btn-ghost:hover { border-color: var(--ink); }
 :focus-visible { outline: 2px solid var(--hemp); outline-offset: 3px; border-radius: 4px; }
-section { scroll-margin-top: 72px; }
+section { scroll-margin-top: 84px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
 
 /* The navy band stays navy in light mode; in dark mode it goes one step deeper than the page. */
