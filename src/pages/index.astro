@@ -204,7 +204,7 @@ const steps = [
     <div class="wrap foot-row">
       <span class="foot-brand">
         <span class="brand small-brand"><Mark size={30} bare /><span class="wordmark">knotline</span></span>
-        <span class="foot-by">by <span class="th"><TallhammerLogo height={17} /></span></span>
+        <span class="foot-by">by <a class="th" href="https://tallhammer.com" aria-label="Tallhammer"><TallhammerLogo height={17} /></a></span>
       </span>
       <p>© {new Date().getFullYear()} Tallhammer LLC. SOLIDWORKS is a trademark of Dassault Systèmes.</p>
     </div>
@@ -353,7 +353,8 @@ const steps = [
   .small-brand .wordmark { font-size: 16px; color: var(--ink); }
   .foot-brand { display: flex; align-items: center; gap: 10px; }
   .foot-by { display: inline-flex; align-items: center; gap: 8px; }
-  .foot-by .th { color: var(--ink); display: inline-flex; }
+  .foot-by .th { color: var(--ink); display: inline-flex; transition: opacity 0.15s ease; }
+  .foot-by .th:hover { opacity: 0.75; }
 
   @media (max-width: 900px) {
     .hero { padding: 56px 0 48px; }
