@@ -350,7 +350,10 @@ const steps = [
 
   .foot { border-top: 1px solid var(--rule); padding: 28px 0; font-size: 14px; color: var(--muted); }
   .foot-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
-  .small-brand .wordmark { font-size: 16px; color: var(--ink); }
+  /* The lockup's proportions are LOCKUP in brand/mark.mjs (Tallhammer/knotline), from the header above: the wordmark
+     is 28/46 of the mark's width and sits 12/46 of it away. The footer's 30 px mark makes that 18 px and 8 px. */
+  .small-brand { gap: 8px; }
+  .small-brand .wordmark { font-size: 18px; color: var(--ink); }
   .foot-brand { display: flex; align-items: center; gap: 10px; }
   .foot-by { display: inline-flex; align-items: center; gap: 8px; }
   .foot-by .th { color: var(--ink); display: inline-flex; transition: opacity 0.15s ease; }
