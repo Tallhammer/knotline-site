@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# Installs Knotline on a fresh Ubuntu 24.04 server in one command, served at https://knotline.io/install. A copy of
+# deploy/get-knotline.sh in the Knotline repository (private): change it there first, then copy it here.
+#
+#   curl -fsSL https://knotline.io/install | sudo bash -s -- --config acme.env
+#   curl -fsSL https://knotline.io/install | sudo bash -s -- --config test.env --skip-luks-check
+#
+# acme.env is the customer's file from scripts/customer.mjs. With its DOWNLOAD_TOKEN (a read-only token for the
+# release repository) this downloads the newest release bundle, checks it against its .sha256, unpacks it at
+# /opt/knotline and runs its deploy/install.sh with the same options. Run again on a server that already has
+# /opt/knotline, it doesn't download anything and runs that install again (safe: install.sh keeps secrets and data).
+#
+# It holds no secrets and asks for none it can't get from the file: anyone may read it.
+set -euo pipefail
+
+APP_DIR=/opt/knotline
+REPO=${KNOTLINE_RELEASES_REPO:-Tallhammer/knotline-releases}
+# For a test against a stand-in for GitHub only.
+API=${KNOTLINE_GITHUB_API:-https://api.github.com}
+
+die() {
+  printf 'error: %s\n' "$*" >&2
+  exit 1
+}
+
+main() {
+  [[ $EUID -eq 0 ]] || die "run as root: curl -fsSL https://knotline.io/install | sudo bash -s -- --config <file>"
+
+  # The install's own options pass through; --config is made absolute and read here for the download token.
+  local -a args=()
+  local config='' token=''
+  while [[ $# -gt 0 ]]; do
+    case $1 in
+      --config)
+        [[ -n ${2:-} ]] || die "--config <file>"
+        config=$(realpath -e "$2") || die "--config: no file $2 (copy the customer's file from scripts/customer.mjs here first)"
+        args+=(--config "$config")
+        shift 2
+        ;;
+      --download-token)
+        token=${2:-}
+        args+=("$1" "${2:-}")
+        shift 2
+        ;;
+      *)
+        args+=("$1")
+        shift
+        ;;
+    esac
+  done
+  if [[ -z $token && -n $config ]]; then
+    token=$(sed -n 's/\r$//; s/^DOWNLOAD_TOKEN=//p' "$config" | tail -n 1)
+  fi
+
+  if [[ -e $APP_DIR ]]; then
+    [[ -f $APP_DIR/deploy/install.sh ]] || die "$APP_DIR exists but holds no Knotline: move it aside first"
+    echo "Knotline is already at $APP_DIR ($(jq -r '.tag // empty' "$APP_DIR/release.json" 2>/dev/null || echo 'a checkout')): running its install again"
+  else
+    [[ -n $token ]] ||
+      die "no download token: pass --config <file> from scripts/customer.mjs (DOWNLOAD_TOKEN), or --download-token <token>"
+    download "$token"
+  fi
+  exec bash "$APP_DIR/deploy/install.sh" "${args[@]}"
+}
+
+# The newest release's bundle, checked and unpacked at $APP_DIR.
+download() {
+  local token=$1 json tag name bundle_url sum_url tmp
+  if ! command -v curl >/dev/null || ! command -v jq >/dev/null; then
+    echo "Installing curl and jq"
+    apt-get update -q && apt-get install -yq curl jq ca-certificates >/dev/null
+  fi
+  local -a auth=(-H "Authorization: Bearer $token" -H 'X-GitHub-Api-Version: 2022-11-28')
+  json=$(curl -fsSL --retry 3 "${auth[@]}" "$API/repos/$REPO/releases/latest") ||
+    die "can't read the newest release from $REPO: is the download token right, and still valid?"
+  tag=$(jq -r '.tag_name' <<<"$json")
+  name="knotline-server-${tag#v}.tar.gz"
+  bundle_url=$(jq -r --arg n "$name" '.assets[] | select(.name == $n) | .url' <<<"$json")
+  sum_url=$(jq -r --arg n "$name.sha256" '.assets[] | select(.name == $n) | .url' <<<"$json")
+  [[ -n $bundle_url && -n $sum_url ]] || die "release $tag in $REPO has no $name yet: try again in a few minutes"
+
+  echo "Downloading Knotline $tag"
+  tmp=$(mktemp -d)
+  curl -fL --retry 3 "${auth[@]}" -H 'Accept: application/octet-stream' -o "$tmp/$name" "$bundle_url" ||
+    die "the download of $name failed"
+  curl -fsSL --retry 3 "${auth[@]}" -H 'Accept: application/octet-stream' -o "$tmp/$name.sha256" "$sum_url" ||
+    die "the download of $name.sha256 failed"
+  (cd "$tmp" && sha256sum --quiet -c "$name.sha256") || die "$name doesn't match its .sha256: not installing it"
+  install -d -m 755 "$APP_DIR"
+  tar -xzf "$tmp/$name" -C "$APP_DIR" --strip-components=1 --no-same-owner
+  rm -rf "$tmp"
+  echo "Unpacked Knotline $tag at $APP_DIR"
+}
+
+# All of it is read before anything runs, so a download cut short never runs half a script.
+main "$@"
