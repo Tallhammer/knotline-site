@@ -14,6 +14,12 @@ npm run build    # static site in dist/
   `src/styles/global.css`, all taken from the product repo's `docs/RENAME.md`. Signal orange is only for the
   current-revision marker and the mark's dot.
 
+- Pictures in `public/screens/`; take new ones when the look changes:
+  - `structure-{light,dark}.webp`: the web app in demo mode (`npm run dev` in the product repo, product 100-1000,
+    1480 x 800).
+  - `featuremanager-{assembly,part}.webp`: the design tree in SOLIDWORKS with Knotline's status icons, real captures
+    at their own size (480 px wide). Use sample files only: the page is public.
+
 ## Hosting
 
 - Repo Settings > Pages: Source **GitHub Actions**, custom domain `knotline.io`, **Enforce HTTPS** on.
