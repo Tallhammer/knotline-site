@@ -89,7 +89,7 @@ paste_complete() {
 }
 
 paste_config() {
-  local file=/root/knotline-install.env line n=0 got='' key
+  local file=/root/knotline-install.env line n=0 got='' key blanks=0
   [[ -r /dev/tty ]] || die "no terminal to paste into: copy the customer's file here and pass --config <file>"
   # Echo stays off for the whole paste, not just while each line is read: a paste arrives in bursts, and the terminal
   # would show any burst that lands between two reads, secrets included.
@@ -100,15 +100,19 @@ paste_config() {
   {
     echo
     echo "Paste the install file (all of it, from the secret link you were sent), then press Enter."
-    echo "Nothing shows while you paste."
+    echo "Nothing shows while you paste. If it keeps waiting, press Enter again."
   } >/dev/tty
   while IFS= read -rs line </dev/tty; do
     line=${line%$'\r'}
     line=${line#"${line%%[![:space:]]*}"}
     if [[ -z $line ]]; then
       paste_complete "$got" && break
+      # A Windows paste puts a blank line after each line, so only two in a row mean Enter: stop, and say what's missing.
+      blanks=$((blanks + 1))
+      [[ -n $got && $blanks -ge 2 ]] && break
       continue
     fi
+    blanks=0
     got+="$line"$'\n'
     n=$((n + 1))
     printf '.' >/dev/tty
@@ -120,6 +124,9 @@ paste_config() {
   trap - EXIT
   echo >/dev/tty
   for key in "${PASTE_KEYS[@]}"; do
+    if grep -q "^$key=$" <<<"$got"; then
+      die "the install file has no value for $key (its line is $key= with nothing after it). Fill it in, then run the command again."
+    fi
     grep -q "^$key=." <<<"$got" ||
       die "that doesn't look like the whole install file: no $key line. Run the command again and paste all of it."
   done
