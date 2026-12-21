@@ -6,25 +6,12 @@ import { BUTTONDOWN_ACTION, WEB3FORMS_ACCESS_KEY } from '../site';
 
 const cad = [
   ['Save to PLM from the toolbar', 'One dialog checks in what you changed, creates items for new files, and says why if something can\'t be saved.'],
-  ['Status where you work', 'See what\'s up to date, checked out or released, file by file, in a Knotline tab beside the FeatureManager tree.'],
+  ['Status where you work', 'See what\'s up to date, checked out or released, file by file, beside the design tree or in its own Knotline tab.'],
   ['Properties that fill themselves in', 'Part number, revision and description go into the file for your title block. Material and mass come back.'],
   ['STEP and 3D with every save', 'Each save exports a STEP file and a 3D view, so nobody has to do it by hand.'],
   ['Start a change from the model', 'Raise an ECN in SOLIDWORKS, already filled in with the files you have open.'],
   ['Keep working offline', 'If the server can\'t be reached, saves of files you have checked out queue up and go in when it\'s back.'],
 ];
-
-const tree = [
-  { lvl: 0, id: 'P-100200', name: 'Desk printer', sync: 'modified', lock: 'locked-mine', rev: 'C', state: 'working' },
-  { lvl: 1, id: 'A-210040', name: 'Frame assembly', sync: 'up-to-date', lock: 'locked-read-only', rev: 'B', state: 'released' },
-  { lvl: 1, id: 'M-310115', name: 'Side plate, left', sync: 'up-to-date', lock: 'locked-read-only', rev: 'D', state: 'released' },
-  { lvl: 1, id: 'M-310116', name: 'Side plate, right', sync: 'modified', lock: 'locked-mine', rev: 'E', state: 'working' },
-  { lvl: 1, id: 'A-220310', name: 'Print head carriage', sync: 'newer-in-plm', lock: 'available', rev: 'A', state: 'working' },
-];
-const iconText: Record<string, string> = {
-  modified: 'Modified', 'up-to-date': 'Up to date', 'newer-in-plm': 'Newer in PLM',
-  'locked-mine': 'Checked out to you', 'locked-read-only': 'Can\'t check out: released', available: 'Not checked out',
-  working: 'Working', released: 'Released',
-};
 
 const master = [
   ['Every link is recorded', 'Each part remembers the exact version of the master it was saved against.'],
@@ -147,34 +134,25 @@ const steps = [
 
     <section id="cad" class="cad">
       <div class="wrap">
-        <div class="split">
-          <div>
-            <p class="eyebrow">SOLIDWORKS add-in</p>
-            <h2>Revision control without leaving SOLIDWORKS.</h2>
-            <p class="intro">
-              Create, open, insert and save to Knotline from inside SOLIDWORKS. The add-in keeps files, check-outs and
-              revisions in step while you design.
-            </p>
-          </div>
-          <figure class="bom" aria-label="Illustration: the Knotline tab in SOLIDWORKS, with the status of each file">
-            <div class="bom-head">
-              <span class="tab-title"><Mark size={26} bare /> Knotline</span>
-              <span class="chip">Beside the FeatureManager tree</span>
-            </div>
-            <ul class="bom-tree status-tree">
-              {tree.map((t) => (
-                <li class={`lvl${t.lvl}`}>
-                  <span class="name"><span class="id">{t.id}</span> {t.name}</span>
-                  <img src={`/status-icons/${t.sync}.svg`} alt={iconText[t.sync]} title={iconText[t.sync]} width="18" height="18" />
-                  <img src={`/status-icons/${t.lock}.svg`} alt={iconText[t.lock]} title={iconText[t.lock]} width="18" height="18" />
-                  <span class="tree-rev">{t.rev}</span>
-                  <img src={`/status-icons/${t.state}.svg`} alt={iconText[t.state]} title={iconText[t.state]} width="18" height="18" />
-                </li>
-              ))}
-            </ul>
-            <div class="bom-foot"><span class="ecn">P-100200</span> Rev C · Modified · Checked out to you</div>
+        <p class="eyebrow">SOLIDWORKS add-in</p>
+        <h2>Revision control without leaving SOLIDWORKS.</h2>
+        <p class="intro">
+          Create, open, insert and save to Knotline from inside SOLIDWORKS. Status icons beside the design tree show
+          where every file stands while you work.
+        </p>
+        <div class="trees">
+          <figure>
+            <img src="/screens/featuremanager-assembly.webp" width="480" height="390" loading="lazy" alt="The SOLIDWORKS FeatureManager design tree of an assembly. Each component has four Knotline icons: two released parts that can't be checked out, and one part checked out to you. The assembly itself is new." />
+            <figcaption><strong>In an assembly</strong>, every component has its own status: here, two released parts and one you're working on.</figcaption>
+          </figure>
+          <figure>
+            <img src="/screens/featuremanager-part.webp" width="480" height="324" loading="lazy" alt="The SOLIDWORKS FeatureManager design tree of a part. Its top row has four Knotline icons: up to date, checked out to you, revision A, and working." />
+            <figcaption><strong>In a part</strong>, the icons sit on the top row, clear of your features.</figcaption>
           </figure>
         </div>
+        <p class="tree-key">
+          From left to right: compared with PLM, check-out, revision and release status. Hover for what an icon means, or click it to check out, change status or start an ECN.
+        </p>
         <ul class="points three">
           {cad.map(([t, b]) => (<li><h3>{t}</h3><p>{b}</p></li>))}
         </ul>
@@ -436,13 +414,14 @@ const steps = [
   .points h3 { font-size: 17px; margin-bottom: 6px; }
   .points p { color: var(--muted); font-size: 15.5px; }
 
-  /* The status icons are drawn for a light tree, so the rows stay light in dark mode too. */
-  .tab-title { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; --mark-gap: var(--paper-2); }
-  .status-tree { background: #FFFFFF; color: #1B2B48; --muted: #5A6478; --rule: #E3E6EB; }
-  .status-tree li { grid-template-columns: 1fr 18px 18px 20px 18px; }
-  .status-tree img { display: block; }
-  .status-tree .id { margin-right: 6px; }
-  .tree-rev { font-weight: 700; font-size: 13px; text-align: center; }
+  /* The captures are 480 px wide: never enlarge them, or the small icons go soft. */
+  .cad .intro { max-width: 42em; }
+  .trees { display: grid; grid-template-columns: repeat(2, minmax(0, 480px)); gap: 32px 40px; justify-content: space-between; align-items: start; margin-top: 40px; }
+  .trees figure { margin: 0; }
+  .trees img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 12px; box-shadow: 0 24px 48px -24px rgb(27 43 72 / 0.25); }
+  .trees figcaption { color: var(--muted); font-size: 15px; margin-top: 14px; }
+  .trees figcaption strong { color: var(--ink); }
+  .tree-key { color: var(--muted); font-size: 15px; margin-top: 24px; max-width: 48em; }
 
   .more-cad {
     margin-top: 48px; padding: 24px 28px; border: 1px solid var(--rule); border-radius: 14px; background: var(--card);
@@ -557,6 +536,7 @@ const steps = [
   }
   @media (max-width: 600px) {
     .grid, .points, .points.three { grid-template-columns: 1fr; }
+    .trees { grid-template-columns: minmax(0, 480px); }
     .row2 { grid-template-columns: 1fr; }
     .panel { padding: 24px 20px; }
     .name-row { flex-direction: column; align-items: flex-start; }
