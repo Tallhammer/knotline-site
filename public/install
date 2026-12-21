@@ -2,8 +2,13 @@
 # Installs Knotline on a fresh Ubuntu 24.04 server in one command, served at https://knotline.io/install. A copy of
 # deploy/get-knotline.sh in the Knotline repository (private): change it there first, then copy it here.
 #
+#   curl -fsSL https://knotline.io/install | sudo bash
 #   curl -fsSL https://knotline.io/install | sudo bash -s -- --config acme.env
-#   curl -fsSL https://knotline.io/install | sudo bash -s -- --config test.env --skip-luks-check
+#   curl -fsSL https://knotline.io/install | sudo bash -s -- --skip-luks-check     # a test VM
+#
+# Without --config it asks for the customer's file to be pasted in (from a one-time secret link, such as a Bitwarden
+# Send): no copying files to the server. It keeps what was pasted as /root/knotline-install.env (root only) and
+# installs with it. --paste asks even when Knotline is already there.
 #
 # acme.env is the customer's file from scripts/customer.mjs. With its DOWNLOAD_TOKEN (a read-only token for the
 # release repository) this downloads the newest release bundle, checks it against its .sha256, unpacks it at
@@ -24,13 +29,17 @@ die() {
 }
 
 main() {
-  [[ $EUID -eq 0 ]] || die "run as root: curl -fsSL https://knotline.io/install | sudo bash -s -- --config <file>"
+  [[ $EUID -eq 0 ]] || die "run as root: curl -fsSL https://knotline.io/install | sudo bash"
 
   # The install's own options pass through; --config is made absolute and read here for the download token.
   local -a args=()
-  local config='' token=''
+  local config='' token='' paste=false
   while [[ $# -gt 0 ]]; do
     case $1 in
+      --paste)
+        paste=true
+        shift
+        ;;
       --config)
         [[ -n ${2:-} ]] || die "--config <file>"
         config=$(realpath -e "$2") || die "--config: no file $2 (copy the customer's file from scripts/customer.mjs here first)"
@@ -48,6 +57,11 @@ main() {
         ;;
     esac
   done
+  # No file and no token: the file is pasted in. Also on a server that has Knotline already, when asked to.
+  if [[ -z $config && -z $token ]] && { $paste || [[ ! -e $APP_DIR ]]; }; then
+    config=$(paste_config) || exit 1
+    args+=(--config "$config")
+  fi
   if [[ -z $token && -n $config ]]; then
     token=$(sed -n 's/\r$//; s/^DOWNLOAD_TOKEN=//p' "$config" | tail -n 1)
   fi
@@ -57,10 +71,53 @@ main() {
     echo "Knotline is already at $APP_DIR ($(jq -r '.tag // empty' "$APP_DIR/release.json" 2>/dev/null || echo 'a checkout')): running its install again"
   else
     [[ -n $token ]] ||
-      die "no download token: pass --config <file> from scripts/customer.mjs (DOWNLOAD_TOKEN), or --download-token <token>"
+      die "no download token: paste the install file, pass --config <file> from scripts/customer.mjs, or --download-token <token>"
     download "$token"
   fi
   exec bash "$APP_DIR/deploy/install.sh" "${args[@]}"
+}
+
+# The customer's file, pasted into the terminal (curl | bash takes stdin, so it is read from /dev/tty). Lines are
+# read until every value the install needs is in and the paste ends (its last line, TS_AUTHKEY, or a blank line), or
+# Ctrl+D. Blank lines in between (a Windows paste can double them) are skipped. Nothing pasted is shown. Prints the
+# path of the saved file.
+PASTE_KEYS=(ORG LICENSE DOWNLOAD_TOKEN TS_AUTHKEY ADMIN_USER ADMIN_EMAIL)
+
+paste_complete() {
+  local key
+  for key in "${PASTE_KEYS[@]}"; do grep -q "^$key=." <<<"$1" || return 1; done
+}
+
+paste_config() {
+  local file=/root/knotline-install.env line n=0 got='' key
+  [[ -r /dev/tty ]] || die "no terminal to paste into: copy the customer's file here and pass --config <file>"
+  {
+    echo
+    echo "Paste the install file (all of it, from the secret link you were sent), then press Enter."
+    echo "Nothing shows while you paste."
+  } >/dev/tty
+  while IFS= read -rs line </dev/tty; do
+    line=${line%$'\r'}
+    line=${line#"${line%%[![:space:]]*}"}
+    if [[ -z $line ]]; then
+      paste_complete "$got" && break
+      continue
+    fi
+    got+="$line"$'\n'
+    n=$((n + 1))
+    printf '.' >/dev/tty
+    [[ $line == TS_AUTHKEY=* ]] && paste_complete "$got" && break
+  done
+  # Whatever came after the file in the same paste is dropped, so it doesn't land in a later prompt or the shell.
+  while IFS= read -rs -t 0.3 line </dev/tty; do :; done
+  echo >/dev/tty
+  for key in "${PASTE_KEYS[@]}"; do
+    grep -q "^$key=." <<<"$got" ||
+      die "that doesn't look like the whole install file: no $key line. Run the command again and paste all of it."
+  done
+  (umask 077 && printf '%s' "$got" >"$file")
+  echo "Got the install file for $(sed -n 's/^LICENSEE=//p' <<<"$got" | tail -n 1) ($n lines), kept in $file" >/dev/tty
+  echo "$file"
 }
 
 # The newest release's bundle, checked and unpacked at $APP_DIR.
