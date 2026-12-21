@@ -86,10 +86,10 @@ const steps = [
         <span class="wordmark">knotline</span>
       </a>
       <nav aria-label="Main">
+        <a href="#private">Private by design</a>
         <a href="#cad">CAD</a>
         <a href="#master-models">Master modeling</a>
         <a href="#features">Features</a>
-        <a href="#private">Private by design</a>
         <a href="#contact">Contact</a>
         <a href="#access" class="nav-cta">Early access</a>
       </nav>
@@ -129,6 +129,40 @@ const steps = [
             <span class="ecn">ECN-000042</span> In review · 3 of 4 sign-offs
           </div>
         </figure>
+      </div>
+    </section>
+
+    <section id="private" class="private">
+      <div class="wrap private-grid">
+        <div>
+          <p class="eyebrow">Private by design</p>
+          <h2>Your designs never sit on someone else's cloud.</h2>
+          <p class="sub">
+            Each Knotline instance is hosted for one company and reachable only from that company's private network.
+            Out of the box, nothing answers from the public internet.
+          </p>
+        </div>
+        <ul class="checks">
+          {privacy.map(([t, b]) => (
+            <li><strong>{t}.</strong> {b}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="steps">
+      <div class="wrap">
+        <p class="eyebrow">How it fits</p>
+        <h2>Up and running in three steps.</h2>
+        <ol class="step-list">
+          {steps.map(([t, b], i) => (
+            <li>
+              <span class="num">{i + 1}</span>
+              <h3>{t}</h3>
+              <p>{b}</p>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
 
@@ -224,40 +258,6 @@ const steps = [
             </article>
           ))}
         </div>
-      </div>
-    </section>
-
-    <section id="private" class="private">
-      <div class="wrap private-grid">
-        <div>
-          <p class="eyebrow">Private by design</p>
-          <h2>Your designs never sit on someone else's cloud.</h2>
-          <p class="sub">
-            Each Knotline instance is hosted for one company and reachable only from that company's private network.
-            Out of the box, nothing answers from the public internet.
-          </p>
-        </div>
-        <ul class="checks">
-          {privacy.map(([t, b]) => (
-            <li><strong>{t}.</strong> {b}</li>
-          ))}
-        </ul>
-      </div>
-    </section>
-
-    <section class="steps">
-      <div class="wrap">
-        <p class="eyebrow">How it fits</p>
-        <h2>Up and running in three steps.</h2>
-        <ol class="step-list">
-          {steps.map(([t, b], i) => (
-            <li>
-              <span class="num">{i + 1}</span>
-              <h3>{t}</h3>
-              <p>{b}</p>
-            </li>
-          ))}
-        </ol>
       </div>
     </section>
 
