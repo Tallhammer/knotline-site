@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
-# Installs Knotline on a fresh Ubuntu 24.04 server in one command, served at https://knotline.io/install. A copy of
+# Installs Knotline on a fresh Ubuntu 24.04 or 26.04 server in two commands, served at https://knotline.io/install. A copy of
 # deploy/get-knotline.sh in the Knotline repository (private): change it there first, then copy it here.
 #
-#   curl -fsSL https://knotline.io/install | sudo bash
-#   curl -fsSL https://knotline.io/install | sudo bash -s -- --config acme.env
-#   curl -fsSL https://knotline.io/install | sudo bash -s -- --skip-luks-check     # a test VM
+#   curl -fsSL https://knotline.io/install -o get-knotline.sh
+#   sudo bash get-knotline.sh
+#   sudo bash get-knotline.sh --config acme.env
+#   sudo bash get-knotline.sh --skip-luks-check     # a test VM
+#
+# Piping it into sudo (curl … | sudo bash) still works with --config, but not for a paste on Ubuntu 26.04, whose sudo
+# (sudo-rs) doesn't pass the terminal through to a piped script: the paste would echo and hang, so it refuses.
 #
 # Without --config it asks for the customer's file to be pasted in (from a one-time secret link, such as a Bitwarden
 # Send): no copying files to the server. It keeps what was pasted as /root/knotline-install.env (root only) and
@@ -29,7 +33,7 @@ die() {
 }
 
 main() {
-  [[ $EUID -eq 0 ]] || die "run as root: curl -fsSL https://knotline.io/install | sudo bash"
+  [[ $EUID -eq 0 ]] || die "run as root: sudo bash get-knotline.sh"
 
   # The install's own options pass through; --config is made absolute and read here for the download token.
   local -a args=()
@@ -89,20 +93,37 @@ paste_complete() {
 }
 
 paste_config() {
-  local file=/root/knotline-install.env line n=0 got='' key
+  local file=/root/knotline-install.env line n=0 got='' key blanks=0
   [[ -r /dev/tty ]] || die "no terminal to paste into: copy the customer's file here and pass --config <file>"
+  # Ubuntu 26.04's sudo (sudo-rs) doesn't pass the terminal through to a script piped into it: the paste would show
+  # on screen and never arrive. Downloaded first, the script has the terminal.
+  if [[ ! -t 0 && -n ${SUDO_USER:-} ]] && sudo --version 2>/dev/null | grep -q sudo-rs; then
+    die "on this Ubuntu, download the installer first, then run it:
+  curl -fsSL https://knotline.io/install -o get-knotline.sh
+  sudo bash get-knotline.sh"
+  fi
+  # Echo stays off for the whole paste, not just while each line is read: a paste arrives in bursts, and the terminal
+  # would show any burst that lands between two reads, secrets included.
+  local tty_mode
+  tty_mode=$(stty -g </dev/tty)
+  trap 'stty "$tty_mode" </dev/tty 2>/dev/null' EXIT
+  stty -echo </dev/tty
   {
     echo
     echo "Paste the install file (all of it, from the secret link you were sent), then press Enter."
-    echo "Nothing shows while you paste."
+    echo "Nothing shows while you paste. If it keeps waiting, press Enter again."
   } >/dev/tty
   while IFS= read -rs line </dev/tty; do
     line=${line%$'\r'}
     line=${line#"${line%%[![:space:]]*}"}
     if [[ -z $line ]]; then
       paste_complete "$got" && break
+      # A Windows paste puts a blank line after each line, so only two in a row mean Enter: stop, and say what's missing.
+      blanks=$((blanks + 1))
+      [[ -n $got && $blanks -ge 2 ]] && break
       continue
     fi
+    blanks=0
     got+="$line"$'\n'
     n=$((n + 1))
     printf '.' >/dev/tty
@@ -110,8 +131,13 @@ paste_config() {
   done
   # Whatever came after the file in the same paste is dropped, so it doesn't land in a later prompt or the shell.
   while IFS= read -rs -t 0.3 line </dev/tty; do :; done
+  stty "$tty_mode" </dev/tty
+  trap - EXIT
   echo >/dev/tty
   for key in "${PASTE_KEYS[@]}"; do
+    if grep -q "^$key=$" <<<"$got"; then
+      die "the install file has no value for $key (its line is $key= with nothing after it). Fill it in, then run the command again."
+    fi
     grep -q "^$key=." <<<"$got" ||
       die "that doesn't look like the whole install file: no $key line. Run the command again and paste all of it."
   done
