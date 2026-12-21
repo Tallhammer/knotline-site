@@ -216,6 +216,23 @@ const steps = [
             </article>
           ))}
         </div>
+        <div class="callout" id="erp">
+          <div>
+            <h3>Planned: a direct link to your ERP.</h3>
+            <p>
+              We plan to connect Knotline to ERP systems, so released parts and BOMs reach purchasing and production
+              without anyone retyping them. <a href="#contact">Tell us which ERP you use.</a>
+            </p>
+          </div>
+          <div class="callout-side">
+            <p id="erp-today">What you can use today</p>
+            <ul class="pills" aria-labelledby="erp-today">
+              <li>BOM export</li>
+              <li>Release webhooks</li>
+              <li>API</li>
+            </ul>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -243,7 +260,7 @@ const steps = [
         <ul class="points three">
           {cad.map(([t, b]) => (<li><h3>{t}</h3><p>{b}</p></li>))}
         </ul>
-        <div class="more-cad">
+        <div class="callout">
           <div>
             <h3>More CAD add-ins are on the way.</h3>
             <p>
@@ -251,9 +268,9 @@ const steps = [
               files under revision control by uploading them. <a href="#contact">Tell us which CAD you use.</a>
             </p>
           </div>
-          <div class="cad-files">
-            <p id="cad-files">Files you can upload today</p>
-            <ul class="cad-list" aria-labelledby="cad-files">
+          <div class="callout-side">
+            <p id="cad-today">Files you can upload today</p>
+            <ul class="pills" aria-labelledby="cad-today">
               {otherCad.map((c) => <li>{c}</li>)}
             </ul>
           </div>
@@ -427,16 +444,18 @@ const steps = [
   .trees figcaption strong { color: var(--ink); }
   .tree-key { color: var(--muted); font-size: 15px; margin-top: 24px; max-width: 48em; }
 
-  .more-cad {
-    margin-top: 48px; padding: 24px 28px; border: 1px solid var(--rule); border-radius: 14px; background: var(--card);
+  .features .callout { margin-top: 20px; }
+  .cad .callout { margin-top: 48px; }
+  .callout {
+    padding: 24px 28px; border: 1px solid var(--rule); border-radius: 14px; background: var(--card);
     display: flex; align-items: center; justify-content: space-between; gap: 20px 40px;
   }
-  .more-cad h3 { font-size: 18px; margin-bottom: 6px; }
-  .more-cad p { color: var(--muted); font-size: 15.5px; max-width: 40em; }
-  .more-cad a { color: var(--ink); font-weight: 600; }
-  .more-cad .cad-files p { font-size: 13px; margin-bottom: 8px; }
-  .cad-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-  .cad-list li { border: 1px solid var(--rule); border-radius: 999px; padding: 5px 13px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .callout h3 { font-size: 18px; margin-bottom: 6px; }
+  .callout p { color: var(--muted); font-size: 15.5px; max-width: 40em; }
+  .callout a { color: var(--ink); font-weight: 600; }
+  .callout .callout-side p { font-size: 13px; margin-bottom: 8px; }
+  .pills { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .pills li { border: 1px solid var(--rule); border-radius: 999px; padding: 5px 13px; font-size: 14px; font-weight: 600; white-space: nowrap; }
 
   .mm { margin: 0; }
   .mm-node {
@@ -533,7 +552,7 @@ const steps = [
     .hero-grid, .private-grid, .split { grid-template-columns: minmax(0, 1fr); gap: 40px; }
     .points.three { grid-template-columns: 1fr 1fr; }
     .master .mm { order: 1; }
-    .more-cad { flex-direction: column; align-items: flex-start; }
+    .callout { flex-direction: column; align-items: flex-start; }
     .grid { grid-template-columns: 1fr 1fr; }
     .cta-grid { grid-template-columns: 1fr; }
     .step-list { grid-template-columns: 1fr; }
