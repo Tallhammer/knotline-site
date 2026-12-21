@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
-# Installs Knotline on a fresh Ubuntu 24.04 server in one command, served at https://knotline.io/install. A copy of
+# Installs Knotline on a fresh Ubuntu 24.04 or 26.04 server in two commands, served at https://knotline.io/install. A copy of
 # deploy/get-knotline.sh in the Knotline repository (private): change it there first, then copy it here.
 #
-#   curl -fsSL https://knotline.io/install | sudo bash
-#   curl -fsSL https://knotline.io/install | sudo bash -s -- --config acme.env
-#   curl -fsSL https://knotline.io/install | sudo bash -s -- --skip-luks-check     # a test VM
+#   curl -fsSL https://knotline.io/install -o get-knotline.sh
+#   sudo bash get-knotline.sh
+#   sudo bash get-knotline.sh --config acme.env
+#   sudo bash get-knotline.sh --skip-luks-check     # a test VM
+#
+# Piping it into sudo (curl … | sudo bash) still works with --config, but not for a paste on Ubuntu 26.04, whose sudo
+# (sudo-rs) doesn't pass the terminal through to a piped script: the paste would echo and hang, so it refuses.
 #
 # Without --config it asks for the customer's file to be pasted in (from a one-time secret link, such as a Bitwarden
 # Send): no copying files to the server. It keeps what was pasted as /root/knotline-install.env (root only) and
@@ -29,7 +33,7 @@ die() {
 }
 
 main() {
-  [[ $EUID -eq 0 ]] || die "run as root: curl -fsSL https://knotline.io/install | sudo bash"
+  [[ $EUID -eq 0 ]] || die "run as root: sudo bash get-knotline.sh"
 
   # The install's own options pass through; --config is made absolute and read here for the download token.
   local -a args=()
@@ -91,6 +95,13 @@ paste_complete() {
 paste_config() {
   local file=/root/knotline-install.env line n=0 got='' key blanks=0
   [[ -r /dev/tty ]] || die "no terminal to paste into: copy the customer's file here and pass --config <file>"
+  # Ubuntu 26.04's sudo (sudo-rs) doesn't pass the terminal through to a script piped into it: the paste would show
+  # on screen and never arrive. Downloaded first, the script has the terminal.
+  if [[ ! -t 0 && -n ${SUDO_USER:-} ]] && sudo --version 2>/dev/null | grep -q sudo-rs; then
+    die "on this Ubuntu, download the installer first, then run it:
+  curl -fsSL https://knotline.io/install -o get-knotline.sh
+  sudo bash get-knotline.sh"
+  fi
   # Echo stays off for the whole paste, not just while each line is read: a paste arrives in bursts, and the terminal
   # would show any burst that lands between two reads, secrets included.
   local tty_mode
