@@ -87,9 +87,9 @@ const steps = [
       </a>
       <nav aria-label="Main">
         <a href="#private">Private by design</a>
-        <a href="#cad">CAD</a>
         <a href="#master-models">Master modeling</a>
         <a href="#features">Features</a>
+        <a href="#cad">CAD</a>
         <a href="#contact">Contact</a>
         <a href="#access" class="nav-cta">Early access</a>
       </nav>
@@ -166,48 +166,6 @@ const steps = [
       </div>
     </section>
 
-    <section id="cad" class="cad">
-      <div class="wrap">
-        <p class="eyebrow">SOLIDWORKS add-in</p>
-        <h2>Revision control without leaving SOLIDWORKS.</h2>
-        <p class="intro">
-          Create, open, insert and save to Knotline from inside SOLIDWORKS. Status icons beside the design tree show
-          where every file stands while you work.
-        </p>
-        <div class="trees">
-          <figure>
-            <img src="/screens/featuremanager-assembly.webp" width="480" height="390" loading="lazy" alt="The SOLIDWORKS FeatureManager design tree of an assembly. Each component has four Knotline icons: two released parts that can't be checked out, and one part checked out to you. The assembly itself is new." />
-            <figcaption><strong>In an assembly</strong>, every component has its own status: here, two released parts and one you're working on.</figcaption>
-          </figure>
-          <figure>
-            <img src="/screens/featuremanager-part.webp" width="480" height="324" loading="lazy" alt="The SOLIDWORKS FeatureManager design tree of a part. Its top row has four Knotline icons: up to date, checked out to you, revision A, and working." />
-            <figcaption><strong>In a part</strong>, the icons sit on the top row, clear of your features.</figcaption>
-          </figure>
-        </div>
-        <p class="tree-key">
-          From left to right: compared with PLM, check-out, revision and release status. Hover for what an icon means, or click it to check out, change status or start an ECN.
-        </p>
-        <ul class="points three">
-          {cad.map(([t, b]) => (<li><h3>{t}</h3><p>{b}</p></li>))}
-        </ul>
-        <div class="more-cad">
-          <div>
-            <h3>More CAD add-ins are on the way.</h3>
-            <p>
-              SOLIDWORKS is first, and we're working on others. Until yours is ready, you can already keep its native
-              files under revision control by uploading them. <a href="#contact">Tell us which CAD you use.</a>
-            </p>
-          </div>
-          <div class="cad-files">
-            <p id="cad-files">Files you can upload today</p>
-            <ul class="cad-list" aria-labelledby="cad-files">
-              {otherCad.map((c) => <li>{c}</li>)}
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <section id="master-models" class="master">
       <div class="wrap split">
         <figure class="mm" aria-label="Illustration: a master model and three parts built from it. One is up to date, one is flagged because the master changed, and one is released and unchanged.">
@@ -257,6 +215,48 @@ const steps = [
               <p>{f.body}</p>
             </article>
           ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="cad" class="cad">
+      <div class="wrap">
+        <p class="eyebrow">SOLIDWORKS add-in</p>
+        <h2>Revision control without leaving SOLIDWORKS.</h2>
+        <p class="intro">
+          Create, open, insert and save to Knotline from inside SOLIDWORKS. Status icons beside the design tree show
+          where every file stands while you work.
+        </p>
+        <div class="trees">
+          <figure>
+            <img src="/screens/featuremanager-assembly.webp" width="480" height="390" loading="lazy" alt="The SOLIDWORKS FeatureManager design tree of an assembly. Each component has four Knotline icons: two released parts that can't be checked out, and one part checked out to you. The assembly itself is new." />
+            <figcaption><strong>In an assembly</strong>, every component has its own status: here, two released parts and one you're working on.</figcaption>
+          </figure>
+          <figure>
+            <img src="/screens/featuremanager-part.webp" width="480" height="324" loading="lazy" alt="The SOLIDWORKS FeatureManager design tree of a part. Its top row has four Knotline icons: up to date, checked out to you, revision A, and working." />
+            <figcaption><strong>In a part</strong>, the icons sit on the top row, clear of your features.</figcaption>
+          </figure>
+        </div>
+        <p class="tree-key">
+          From left to right: compared with PLM, check-out, revision and release status. Hover for what an icon means, or click it to check out, change status or start an ECN.
+        </p>
+        <ul class="points three">
+          {cad.map(([t, b]) => (<li><h3>{t}</h3><p>{b}</p></li>))}
+        </ul>
+        <div class="more-cad">
+          <div>
+            <h3>More CAD add-ins are on the way.</h3>
+            <p>
+              SOLIDWORKS is first, and we're working on others. Until yours is ready, you can already keep its native
+              files under revision control by uploading them. <a href="#contact">Tell us which CAD you use.</a>
+            </p>
+          </div>
+          <div class="cad-files">
+            <p id="cad-files">Files you can upload today</p>
+            <ul class="cad-list" aria-labelledby="cad-files">
+              {otherCad.map((c) => <li>{c}</li>)}
+            </ul>
+          </div>
         </div>
       </div>
     </section>
@@ -405,7 +405,11 @@ const steps = [
   /* Sections */
   h2 { font-size: clamp(28px, 3.6vw, 40px); font-weight: 700; margin-top: 10px; max-width: 22em; }
   .features, .steps, .cad, .master { padding: 80px 0; }
-  .cad { border-top: 1px solid var(--rule); }
+  /* Backgrounds go white, navy, white, grey, white, navy, grey, white, so no two neighbours match. */
+  .cad {
+    background: var(--band); color: var(--manila);
+    --ink: var(--manila); --muted: #C7CCD6; --rule: #2D4064; --card: #22345A; --supporting: #F07A50;
+  }
   .master { background: var(--paper-2); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
   .split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
   .intro { color: var(--muted); font-size: 18px; margin-top: 18px; }
@@ -483,7 +487,7 @@ const steps = [
   .step-list h3 { font-size: 20px; margin: 6px 0 8px; }
   .step-list p { color: var(--muted); }
 
-  .origin { padding: 48px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: var(--paper-2); }
+  .origin { padding: 48px 0; border-bottom: 1px solid var(--rule); background: var(--paper-2); }
   .name-row { display: flex; gap: 24px; align-items: center; }
   .name-row p { color: var(--muted); max-width: 46em; }
   .name-row strong { color: var(--ink); }
