@@ -14,6 +14,10 @@ npm run build    # static site in dist/
   `src/styles/global.css`, all taken from the product repo's `docs/RENAME.md`. Signal orange is only for the
   current-revision marker and the mark's dot.
 
+- Pictures copied from the product repo: `public/status-icons/` from `apps/docs/public/status-icons/`, and
+  `public/screens/structure-{light,dark}.webp`, taken from the web app in demo mode (`npm run dev`, product 100-1000,
+  1480 x 800). Take new ones when the app's look changes.
+
 ## Hosting
 
 - Repo Settings > Pages: Source **GitHub Actions**, custom domain `knotline.io`, **Enforce HTTPS** on.
